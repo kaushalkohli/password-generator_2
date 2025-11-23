@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 
 
@@ -8,6 +8,14 @@ function App() {
   const [numberAllowed, setNumberAllowed] = useState(false);
   const [charAllowed, setCharAllowed] = useState(false);
   const [password, setPassword] = useState("")
+
+  const passwordRef = useRef(null)                                          // useRef to reference the password input field 
+  const copyPassword = useCallback(() => {
+    passwordRef.current.select();                                          // select the text in the input field
+    document.execCommand("copy");                                         // copy the selected text to clipboard
+    alert("password copied to clipboard!");
+
+  }, [passwordRef]);
 
 
   const passwordGenerator = useCallback(() => {                             // useCallback to memoize the function
@@ -28,9 +36,9 @@ function App() {
 
   }, [length, numberAllowed, charAllowed, setPassword])
 
-  useEffect(() =>{                                                          // to generate password on the initial render
+  useEffect(() => {                                                          // to generate password on the initial render
     // passwordGenerator();
-  },[length, numberAllowed, charAllowed, passwordGenerator]);
+  }, [length, numberAllowed, charAllowed, passwordGenerator]);
 
   return (
     <>
@@ -49,42 +57,44 @@ function App() {
               readOnly
               className="mb-4 p-2 w-full text-center text-xl font-mono bg-white border rounded"
               placeholder='password'
+              ref={passwordRef}
             />
             <button
-            className='mb-4 p-2 text-center text-xl font-mono text-white bg-red-400  rounded cursor-pointer hover:bg-red-600'
+              onClick={copyPassword}
+              className='mb-4 p-2 text-center text-xl font-mono text-white bg-red-400  rounded cursor-pointer hover:bg-red-600'
             >copy</button>
           </div>
           <div className='flex gap-2'>
-            <input 
-            type="range"
-            min={8}
-            max={100}
-            value={length}
-            onChange={(e)=>{setLength(e.target.value)}}
-            className='cursor-pointer'
+            <input
+              type="range"
+              min={8}
+              max={100}
+              value={length}
+              onChange={(e) => { setLength(e.target.value) }}
+              className='cursor-pointer'
             />
             <label>length : {length}</label>
           </div>
           <div className='flex items-center gap-2'>
             <label htmlFor="numberInput">Numbers : </label>
-            <input 
-            type="checkbox"
-            defaultChecked={numberAllowed}
-            id='numberInput'
-            onChange={()=>{
-              setNumberAllowed((prev)=> !prev);      // toggle the numberAllowed state  
-            }}
+            <input
+              type="checkbox"
+              defaultChecked={numberAllowed}
+              id='numberInput'
+              onChange={() => {
+                setNumberAllowed((prev) => !prev);      // toggle the numberAllowed state  
+              }}
             />
           </div>
           <div className='flex items-center gap-2'>
             <label htmlFor="numberInput">Characters : </label>
-            <input 
-            type="checkbox"
-            defaultChecked={charAllowed }
-            id='numberInput'
-            onChange={()=>{
-              setCharAllowed((prev)=> !prev);         // toggle the charAllowed state     option setCharAllowed(true); its permanent true
-            }}
+            <input
+              type="checkbox"
+              defaultChecked={charAllowed}
+              id='numberInput'
+              onChange={() => {
+                setCharAllowed((prev) => !prev);         // toggle the charAllowed state     option setCharAllowed(true); its permanent true
+              }}
             />
           </div>
         </div>
